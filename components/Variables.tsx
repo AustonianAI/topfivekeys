@@ -20,12 +20,15 @@ type VariablesProps = {
 export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps) {
   const [active, setActive] = useState<RegisterKey | null>(null);
   const [draft, setDraft] = useState("");
-  const lastSignChange = useRef(0);
+  const lastSignChange = useRef<{ key: RegisterKey; at: number } | null>(null);
+  const keepDraftOnFocus = useRef(false);
+  const inputRefs = useRef<Partial<Record<RegisterKey, HTMLInputElement | null>>>({});
 
   function changeSign(key: RegisterKey, value: number | null) {
     const now = performance.now();
-    if (now - lastSignChange.current < 400) return;
-    lastSignChange.current = now;
+    const last = lastSignChange.current;
+    if (last && last.key === key && now - last.at < 400) return;
+    lastSignChange.current = { key, at: now };
 
     if (active === key) {
       const next = flipSign(draft);
@@ -34,8 +37,10 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
       return;
     }
     if (value === null) {
+      keepDraftOnFocus.current = true;
       setActive(key);
       setDraft("-");
+      inputRefs.current[key]?.focus();
       return;
     }
     onEdit(key, toEntry(-value));
@@ -77,9 +82,16 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
               enterKeyHint="done"
               aria-label={copy.label}
               data-register={key}
+              ref={(node) => {
+                inputRefs.current[key] = node;
+              }}
               value={shown}
               onFocus={() => {
                 setActive(key);
+                if (keepDraftOnFocus.current) {
+                  keepDraftOnFocus.current = false;
+                  return;
+                }
                 setDraft(value === null ? "" : toEditable(key, value));
               }}
               onChange={(event) => {
