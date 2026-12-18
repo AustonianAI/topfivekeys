@@ -35,6 +35,16 @@ export function toEditable(key: RegisterKey, value: number): string {
   return toEntry(roundRegister(key, value));
 }
 
+export function flipSign(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed.startsWith("-")) {
+    const rest = trimmed.slice(1);
+    return rest === "" ? "" : rest;
+  }
+  if (trimmed === "" || trimmed === "0") return "-";
+  return `-${trimmed}`;
+}
+
 export function finalizeDraft(text: string): string | null {
   const trimmed = text.trim();
   if (!trimmed.endsWith(".")) return null;
@@ -83,6 +93,13 @@ export function normalizeEntry(raw: string): string {
   if (!negative) return number;
   if (number === "0" && !hadDot) return "-0";
   return `-${number}`;
+}
+
+export function acceptSignedEntry(text: string): string | null {
+  const cleaned = text.replace(/[$£€,\s]/g, "").replace(/[−–—]/g, "-");
+  if (cleaned === "") return "";
+  if (!/^-?\d*\.?\d*$/.test(cleaned)) return null;
+  return cleaned;
 }
 
 export function sanitizePartial(text: string): string | null {

@@ -6,7 +6,7 @@ import {
   registersFromSearchParams,
   registersToQuery,
 } from "@/lib/calculator";
-import { finalizeDraft, formatRegister, normalizeEntry } from "@/lib/format";
+import { acceptSignedEntry, finalizeDraft, flipSign, formatRegister, normalizeEntry } from "@/lib/format";
 
 function enter(state: ReturnType<typeof createState>, digits: string) {
   let next = state;
@@ -140,6 +140,11 @@ describe("calculator", () => {
     expect(finalizeDraft("200000.")).toBe("200000");
     expect(finalizeDraft(".")).toBeNull();
     expect(finalizeDraft("6.5")).toBeNull();
+    expect(flipSign("10000")).toBe("-10000");
+    expect(flipSign("-10000")).toBe("10000");
+    expect(flipSign("")).toBe("-");
+    expect(acceptSignedEntry("-1,000.50")).toBe("-1000.50");
+    expect(acceptSignedEntry("10a")).toBeNull();
   });
 
   test("edits a field directly and clears it when emptied", () => {
