@@ -386,6 +386,7 @@ body {
 
 .status {
   min-width: 0;
+  min-height: 2.7em;
   margin: 0.45rem 0 0;
   color: rgba(255, 255, 255, 0.78);
   font-family: var(--font-figure);

@@ -35,6 +35,7 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
             <button
               type="button"
               className="variable-key"
+              tabIndex={-1}
               aria-label={copy.solve}
               aria-keyshortcuts={copy.shortcut}
               aria-current={solved === key ? "true" : undefined}

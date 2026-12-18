@@ -107,7 +107,7 @@ export function Calculator({
         />
         <p
           id="calc-status"
-          className={message ? (state.error ? "status is-error" : "status") : "sr-only"}
+          className={state.error ? "status is-error" : "status"}
           role="status"
           aria-live="polite"
           aria-atomic="true"
