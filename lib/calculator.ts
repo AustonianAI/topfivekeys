@@ -1,7 +1,6 @@
 import {
   formatDisplay,
   normalizeEntry,
-  roundRegister,
   parseEntry,
   parseLooseNumber,
   plainNumber,
@@ -220,7 +219,7 @@ function solveRegister(state: CalculatorState, key: RegisterKey): CalculatorStat
   }
 
   try {
-    const result = roundRegister(key, solveTvm(known, key, state.mode));
+    const result = solveTvm(known, key, state.mode);
     if (!Number.isFinite(result)) {
       return {
         ...state,

@@ -6,7 +6,7 @@ import {
   registersFromSearchParams,
   registersToQuery,
 } from "@/lib/calculator";
-import { formatRegister, normalizeEntry } from "@/lib/format";
+import { finalizeDraft, formatRegister, normalizeEntry } from "@/lib/format";
 
 function enter(state: ReturnType<typeof createState>, digits: string) {
   let next = state;
@@ -123,6 +123,23 @@ describe("calculator", () => {
     state = reducer(state, { type: "backspace" });
     expect(state.pending).toBe(true);
     expect(state.entry).toBe("-599.5");
+  });
+
+  test("keeps full precision so a solved payment inverts to the present value", () => {
+    let state = store(createState(emptyRegisters()), "360", "n");
+    state = store(state, "0.5", "i");
+    state = store(state, "100000", "pv");
+    state = store(state, "0", "fv");
+    state = reducer(state, { type: "register", key: "pmt" });
+    state = reducer(state, { type: "register", key: "pv" });
+    expect(state.registers.pv).toBeCloseTo(100000, 2);
+  });
+
+  test("a trailing decimal commits as a whole number when the field is left", () => {
+    expect(finalizeDraft("6.")).toBe("6");
+    expect(finalizeDraft("200000.")).toBe("200000");
+    expect(finalizeDraft(".")).toBeNull();
+    expect(finalizeDraft("6.5")).toBeNull();
   });
 
   test("edits a field directly and clears it when emptied", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Variables } from "@/components/Variables";
 import {
@@ -41,6 +41,19 @@ export function Calculator({
     ({ registers, mode }) => createState(registers, mode),
   );
   const message = state.error ?? state.status;
+  const optionsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
+      const options = optionsRef.current;
+      if (!options?.open) return;
+      if (event.target instanceof Node && options.contains(event.target)) return;
+      options.open = false;
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   useEffect(() => {
     if (state.revision === 0) return;
@@ -69,7 +82,7 @@ export function Calculator({
       <main id="calculator" className="instrument" tabIndex={-1} aria-label="Financial calculator">
         <div className="toolbar">
           <div className="toolbar-lead">
-            <details className="options">
+            <details className="options" ref={optionsRef}>
               <summary>Options</summary>
               <div className="options-panel">
                 <p className="options-label">Payment timing</p>
@@ -107,7 +120,7 @@ export function Calculator({
         />
         <p
           id="calc-status"
-          className={message ? (state.error ? "status is-error" : "status") : "sr-only"}
+          className={state.error ? "status is-error" : "status"}
           role="status"
           aria-live="polite"
           aria-atomic="true"

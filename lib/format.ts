@@ -35,6 +35,14 @@ export function toEditable(key: RegisterKey, value: number): string {
   return toEntry(roundRegister(key, value));
 }
 
+export function finalizeDraft(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed.endsWith(".")) return null;
+  const withoutDot = trimmed.slice(0, -1);
+  if (!/^-?\d+$/.test(withoutDot)) return null;
+  return withoutDot;
+}
+
 export function formatRegister(key: RegisterKey, value: number): string {
   if (key === "pv" || key === "pmt" || key === "fv") return moneyFormat.format(value);
   if (key === "i") return rateFormat.format(value);
