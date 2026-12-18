@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatRegister, toEditable } from "@/lib/format";
+import { finalizeDraft, formatRegister, toEditable } from "@/lib/format";
 import { REGISTER_KEYS, REGISTER_TOKENS, type RegisterKey, type Registers } from "@/lib/keys";
 
 const FIELD_COPY: Record<RegisterKey, { label: string; solve: string; shortcut: string }> = {
@@ -67,13 +67,14 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
                 onEdit(key, text);
               }}
               onBlur={() => {
+                const committed = finalizeDraft(draft);
+                if (committed !== null) onEdit(key, committed);
                 setActive((current) => (current === key ? null : current));
               }}
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();
                 event.currentTarget.blur();
-                onSolve(key);
               }}
             />
           </div>
