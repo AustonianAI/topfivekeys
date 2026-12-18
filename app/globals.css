@@ -301,6 +301,8 @@ body {
 }
 
 .variables {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) 2.75rem;
   min-width: 0;
   overflow: hidden;
   border-radius: 0.95rem;
@@ -309,7 +311,8 @@ body {
 
 .variable {
   display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: stretch;
   min-height: 3.35rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -348,8 +351,29 @@ body {
 }
 
 .variable-key:focus,
-.variable-input:focus {
+.variable-input:focus,
+.sign-key:focus {
   outline: none;
+}
+
+.sign-key {
+  touch-action: manipulation;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--orange);
+  cursor: pointer;
+  font-family: var(--font-figure);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.sign-key:hover {
+  color: var(--white);
 }
 
 .variable-input {
@@ -449,8 +473,11 @@ body {
     border-radius: 1.35rem;
   }
 
+  .variables {
+    grid-template-columns: 9.5rem minmax(0, 1fr) 4.5rem;
+  }
+
   .variable {
-    grid-template-columns: 9.5rem minmax(0, 1fr);
     min-height: 6.75rem;
   }
 
@@ -466,6 +493,10 @@ body {
   .variable-input {
     padding-right: 1.6rem;
     font-size: 3.15rem;
+  }
+
+  .sign-key {
+    font-size: 2.4rem;
   }
 
   .status {

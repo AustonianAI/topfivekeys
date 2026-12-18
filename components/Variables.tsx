@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { finalizeDraft, formatRegister, toEditable } from "@/lib/format";
+import { useRef, useState } from "react";
+import { acceptSignedEntry, finalizeDraft, flipSign, formatRegister, toEditable, toEntry } from "@/lib/format";
 import { REGISTER_KEYS, REGISTER_TOKENS, type RegisterKey, type Registers } from "@/lib/keys";
 
 const FIELD_COPY: Record<RegisterKey, { label: string; solve: string; shortcut: string }> = {
@@ -20,6 +20,26 @@ type VariablesProps = {
 export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps) {
   const [active, setActive] = useState<RegisterKey | null>(null);
   const [draft, setDraft] = useState("");
+  const lastSignChange = useRef(0);
+
+  function changeSign(key: RegisterKey, value: number | null) {
+    const now = performance.now();
+    if (now - lastSignChange.current < 400) return;
+    lastSignChange.current = now;
+
+    if (active === key) {
+      const next = flipSign(draft);
+      setDraft(next);
+      onEdit(key, next);
+      return;
+    }
+    if (value === null) {
+      setActive(key);
+      setDraft("-");
+      return;
+    }
+    onEdit(key, toEntry(-value));
+  }
 
   return (
     <div className="variables" role="group" aria-label="Time value registers">
@@ -29,6 +49,7 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
         const shown = editing ? draft : value === null ? "" : formatRegister(key, value);
         const negative = editing ? draft.startsWith("-") : value !== null && value < 0;
         const copy = FIELD_COPY[key];
+        const signed = key === "pv" || key === "pmt" || key === "fv";
 
         return (
           <div key={key} className={solved === key ? "variable is-solved" : "variable"}>
@@ -62,7 +83,8 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
                 setDraft(value === null ? "" : toEditable(key, value));
               }}
               onChange={(event) => {
-                const text = event.target.value;
+                const text = acceptSignedEntry(event.target.value);
+                if (text === null) return;
                 setDraft(text);
                 onEdit(key, text);
               }}
@@ -77,6 +99,23 @@ export function Variables({ registers, solved, onEdit, onSolve }: VariablesProps
                 event.currentTarget.blur();
               }}
             />
+            {signed ? (
+              <button
+                type="button"
+                className="sign-key"
+                tabIndex={-1}
+                aria-label={`Change sign for ${copy.label}`}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  changeSign(key, value);
+                }}
+                onClick={() => changeSign(key, value)}
+              >
+                ±
+              </button>
+            ) : (
+              <span className="sign-key" aria-hidden="true" />
+            )}
           </div>
         );
       })}
