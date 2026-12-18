@@ -1,26 +1,517 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --white: #ffffff;
+  --gray: #808080;
+  --navy: #00355f;
+  --navy-deep: #00243f;
+  --orange: #f47820;
+  --desk: var(--white);
+  --ink: var(--navy);
+  --ink-soft: var(--gray);
+  --body: var(--navy);
+  --well: var(--navy-deep);
+  --figure: var(--white);
+  --negative: var(--orange);
+  --paper: var(--white);
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Palatino, serif;
+  --font-figure: var(--font-plex), ui-monospace, monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-serif);
+  --font-mono: var(--font-figure);
+  --color-desk: var(--desk);
+  --color-ink: var(--ink);
+  --color-orange: var(--orange);
+  --color-navy: var(--navy);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  color-scheme: light;
+  background: var(--desk);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  background: var(--white);
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--white);
+}
+
+.skip-link {
+  position: absolute;
+  left: max(1rem, env(safe-area-inset-left));
+  top: max(1rem, env(safe-area-inset-top));
+  z-index: 3;
+  transform: translateY(-160%);
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.4rem;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-figure);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(26.5rem, 100%);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding:
+    max(1.15rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+
+.stage > * {
+  min-width: 0;
+}
+
+.instrument {
+  color-scheme: dark;
+  margin: 0;
+  padding: 0.95rem 0.9rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.55rem;
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 22px 44px rgba(0, 53, 95, 0.18);
+  animation: settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  scroll-margin-top: 1rem;
+}
+
+.instrument:focus {
+  outline: none;
+}
+
+.instrument:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.calculator-block {
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0.15rem 0.75rem;
+}
+
+.toolbar-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.options {
+  position: relative;
+}
+
+.options summary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.15rem;
+  color: var(--white);
+  cursor: pointer;
+  font-family: var(--font-figure);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  list-style: none;
+}
+
+.options summary::-webkit-details-marker {
+  display: none;
+}
+
+.options summary::after {
+  content: "";
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-left: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.options[open] summary {
+  color: var(--orange);
+}
+
+.options[open] summary::after {
+  transform: translateY(0.1rem) rotate(225deg);
+}
+
+.options summary:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+}
+
+.options-panel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  width: max(16rem, 100%);
+  padding: 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.8rem;
+  background: var(--navy-deep);
+  box-shadow: 0 12px 28px rgba(0, 20, 40, 0.28);
+}
+
+.options-label {
+  margin: 0 0 0.5rem;
+  color: var(--gray);
+  font-family: var(--font-figure);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mode-flag {
+  margin: 0;
+  color: var(--orange);
+  font-family: var(--font-figure);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  padding: 0.15rem;
+  border: 1px solid rgba(244, 120, 32, 0.45);
+  border-radius: 999px;
+  background: var(--navy);
+}
+
+.mode-toggle button,
+.clear-button {
+  touch-action: manipulation;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-figure);
+  transition: background-color 80ms ease, color 80ms ease;
+}
+
+.mode-toggle button {
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  background-color: transparent;
+  color: rgba(244, 239, 230, 0.62);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.mode-toggle button.is-selected {
+  background-color: var(--orange);
+  color: var(--white);
+}
+
+.mode-toggle button:hover,
+.clear-button:hover {
+  color: var(--orange);
+}
+
+.mode-toggle button.is-selected:hover {
+  color: var(--white);
+}
+
+.mode-toggle button:focus-visible,
+.clear-button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.clear-button {
+  padding: 0.35rem 0.15rem;
+  background-color: transparent;
+  color: var(--white);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.how-to {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--gray);
+  font-family: var(--font-figure);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.github-link:hover {
+  color: var(--navy);
+}
+
+.github-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+}
+
+.variables {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.95rem;
+  background: var(--well);
+}
+
+.variable {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 3.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.variable:last-child {
+  border-bottom: 0;
+}
+
+.variable.is-solved {
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+
+.variable:focus-within {
+  background-color: rgba(244, 120, 32, 0.16);
+}
+
+.variable-key {
+  touch-action: manipulation;
+  margin: 0;
+  padding: 0 0 0 0.95rem;
+  border: 0;
+  background-color: transparent;
+  color: var(--orange);
+  cursor: pointer;
+  font-family: var(--font-figure);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-align: left;
+  transition: color 80ms ease, background-color 80ms ease;
+}
+
+.variable-key:hover {
+  background-color: rgba(244, 120, 32, 0.12);
+  color: var(--white);
+}
+
+.variable-key:focus,
+.variable-input:focus {
+  outline: none;
+}
+
+.variable-input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0.95rem 0 0.4rem;
+  border: 0;
+  overflow: hidden;
+  background-color: transparent;
+  color: var(--figure);
+  caret-color: var(--orange);
+  font-family: var(--font-figure);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variable-input.is-negative {
+  color: var(--negative);
+  caret-color: var(--negative);
+}
+
+.variable-input:-webkit-autofill,
+.variable-input:-webkit-autofill:hover,
+.variable-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--figure);
+  caret-color: var(--orange);
+  box-shadow: inset 0 0 0 1000px var(--well);
+  transition: background-color 99999s ease-out;
+}
+
+.status {
+  min-width: 0;
+  margin: 0.45rem 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-figure);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.status.is-error {
+  color: var(--orange);
+}
+
+@media (min-width: 900px) {
+  .stage {
+    width: min(62rem, 90vw);
+  }
+
+  .instrument {
+    padding: 2rem 1.85rem 1.7rem;
+    border-radius: 2.25rem;
+  }
+
+  .toolbar {
+    margin-bottom: 1.35rem;
+  }
+
+  .options summary,
+  .clear-button,
+  .mode-flag {
+    font-size: 1.45rem;
+  }
+
+  .options summary {
+    padding: 0.45rem 0.2rem;
+  }
+
+  .options summary::after {
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-left: 0.7rem;
+  }
+
+  .options-panel {
+    width: 28rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.1rem;
+  }
+
+  .options-label {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .mode-toggle button {
+    padding: 0.7rem 1.25rem;
+    font-size: 1.2rem;
+  }
+
+  .variables {
+    border-radius: 1.35rem;
+  }
+
+  .variable {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    min-height: 6.75rem;
+  }
+
+  .variable.is-solved {
+    box-shadow: inset 6px 0 0 var(--orange);
+  }
+
+  .variable-key {
+    padding-left: 1.6rem;
+    font-size: 2.15rem;
+  }
+
+  .variable-input {
+    padding-right: 1.6rem;
+    font-size: 3.15rem;
+  }
+
+  .status {
+    margin-top: 0.85rem;
+    font-size: 1.2rem;
+  }
+
+  .how-to {
+    margin-top: 1.5rem;
+    font-size: 1.75rem;
+  }
+
+  .site-footer {
+    margin-top: 1.75rem;
+  }
+
+  .github-link {
+    gap: 0.65rem;
+    font-size: 1.25rem;
+  }
+
+  .github-link svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument {
+    animation: none;
+  }
+
+  .variable-key,
+  .mode-toggle button,
+  .clear-button {
+    transition: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
