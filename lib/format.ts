@@ -67,9 +67,9 @@ export function formatDisplay(value: number, key: RegisterKey | null): string {
 export function toEntry(value: number): string {
   if (!Number.isFinite(value) || value === 0) return "0";
   const absolute = Math.abs(value);
-  if (absolute >= 1e12 || absolute < 1e-6) return value.toExponential(6);
-  let text = value.toPrecision(12);
-  if (text.includes("e") || text.includes("E")) text = value.toFixed(8);
+  const fractionDigits =
+    absolute >= 1 ? 12 : Math.min(20, Math.ceil(-Math.log10(absolute)) + 8);
+  let text = value.toFixed(fractionDigits);
   if (text.includes(".")) text = text.replace(/\.?0+$/, "");
   if (text === "-0" || text === "") return "0";
   return text;
