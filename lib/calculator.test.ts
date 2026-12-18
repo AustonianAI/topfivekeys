@@ -6,7 +6,15 @@ import {
   registersFromSearchParams,
   registersToQuery,
 } from "@/lib/calculator";
-import { acceptSignedEntry, finalizeDraft, flipSign, formatRegister, normalizeEntry } from "@/lib/format";
+import {
+  acceptSignedEntry,
+  finalizeDraft,
+  flipSign,
+  formatRegister,
+  normalizeEntry,
+  parseLooseNumber,
+  toEntry,
+} from "@/lib/format";
 
 function enter(state: ReturnType<typeof createState>, digits: string) {
   let next = state;
@@ -143,6 +151,10 @@ describe("calculator", () => {
     expect(flipSign("10000")).toBe("-10000");
     expect(flipSign("-10000")).toBe("10000");
     expect(flipSign("")).toBe("-");
+    expect(toEntry(1e12).includes("e")).toBe(false);
+    expect(parseLooseNumber(toEntry(1e12))).toBe(1e12);
+    expect(toEntry(1e-7).includes("e")).toBe(false);
+    expect(parseLooseNumber(toEntry(1e-7))).toBeCloseTo(1e-7, 10);
     expect(acceptSignedEntry("-1,000.50")).toBe("-1000.50");
     expect(acceptSignedEntry("10a")).toBeNull();
   });
